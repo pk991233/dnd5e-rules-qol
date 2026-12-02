@@ -1,0 +1,57 @@
+{
+  "id": "dnd5e-rules-qol",
+  "title": "D&D 規則輔助 · D&D Rules QoL",
+  "description": "六項 D&D 2024 規則輔助。純AI打造。",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "pk991233"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13.339",
+    "verified": "13.351",
+    "maximum": "13"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "5.0.0",
+          "verified": "5.3.3",
+          "maximum": "5.99.99"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "cn",
+      "name": "简体中文",
+      "path": "lang/zh-cn.json"
+    },
+    {
+      "lang": "zh-cn",
+      "name": "简体中文",
+      "path": "lang/zh-cn.json"
+    },
+    {
+      "lang": "zh-tw",
+      "name": "繁體中文",
+      "path": "lang/zh-tw.json"
+    }
+  ],
+  "url": "https://github.com/pk991233/dnd5e-rules-qol",
+  "manifest": "https://github.com/pk991233/dnd5e-rules-qol/releases/latest/download/module.json",
+  "download": "https://github.com/pk991233/dnd5e-rules-qol/releases/download/v0.1.0/dnd5e-rules-qol.zip"
+}
