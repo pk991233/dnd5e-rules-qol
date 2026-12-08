@@ -1,5 +1,6 @@
 import {ID, has, items, impaired, tokenFor, feet, visible, clearLine, availableUses, label, warn, message, midi} from "./common.mjs";
 import {request, decide, handle, locked} from "./requests.mjs";
+import {nativeDamageOptions} from "./mastery.mjs";
 
 const physical = new Set(["bludgeoning","piercing","slashing"]);
 const damaging = entry => Number.isFinite(entry.value) && entry.value > 0 && Object.hasOwn(CONFIG.DND5E.damageTypes,entry.type);
@@ -109,12 +110,12 @@ async function defense(source,victim,activity,mode,parts,event) {
 function nativeAttack(msg,actor) {
   const card = msg?.getOriginatingMessage?.(), activity = msg?.getAssociatedActivity?.() ?? card?.getAssociatedActivity?.();
   if (activity?.type !== "attack") return;
-  const attack = card.getAssociatedRolls?.("attack")?.filter(m => m.timestamp<=msg.timestamp).at(-1);
+  const attack = card?.getAssociatedRolls?.("attack")?.filter(m => m.timestamp<=msg.timestamp).at(-1);
   const roll = attack?.rolls[0];
   const target = attack?.getFlag("dnd5e","targets")?.find(x=>x.uuid === actor.uuid);
   if (!roll || !target || target.ac == null || (!roll.isCritical && (roll.isFumble || roll.total<target.ac))) return;
   const source = canvas.scene?.id === attack.speaker.scene ? canvas.tokens.get(attack.speaker.token) : null;
-  return {source:source ?? tokenFor(activity.actor),activity,mode:roll.options.attackMode};
+  return {source:source ?? tokenFor(activity.actor),activity,attack,mode:roll.options.attackMode};
 }
 function registerNative() {
   let currentCard;
@@ -142,6 +143,7 @@ function registerNative() {
     if (Array.isArray(parts) && msg && !msg.flags?.["midi-qol"]?.workflowId && (options.multiplier ?? 1)>0) {
       const hit = nativeAttack(msg,this);
       if (hit) {
+        nativeDamageOptions(hit,this,options);
         const amount = await defense(hit.source,tokenFor(this),hit.activity,hit.mode,parts,msg.uuid);
         if (amount>0) parts = reduceParts(parts,amount);
       }

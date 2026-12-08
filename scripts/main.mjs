@@ -3,6 +3,7 @@ import {registerRequests} from "./requests.mjs";
 import {registerDice} from "./initiative.mjs";
 import {registerMedic,battleMedic} from "./medic.mjs";
 import {registerDefenses} from "./defenses.mjs";
+import {registerMastery,translateMasterySetting} from "./mastery.mjs";
 Hooks.once("init",() => {
   if (game.release.generation !== 13 || game.system.id !== "dnd5e" || !game.system.version.startsWith("5.")) return;
   for (const key of rules) game.settings.register(ID,key,{name:"RulesQoL."+key,scope:"world",config:true,type:Boolean,default:true});
@@ -10,9 +11,11 @@ Hooks.once("init",() => {
   registerDice();
   registerMedic();
   registerDefenses();
+  registerMastery();
   game.modules.get(ID).api = {battleMedic,localize:t};
   Hooks.once("ready",async () => {
     await loadLanguage();
+    translateMasterySetting();
     // Use the resolved language, including partial community contributions, in world settings.
     for (const key of rules) game.settings.settings.get(ID+"."+key).name = t(key);
   });
