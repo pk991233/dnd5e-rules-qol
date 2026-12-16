@@ -1,5 +1,12 @@
 {
   "RulesQoL": {
+    "askBeforePush": "推離命中後先詢問",
+    "askBeforePushHint": "武器精通設為「自動套用」時，讓攻擊者選擇推離距離或不推，其他精通照常結算。",
+    "toppleSizeLimit": "失衡限制目標體型（房規）",
+    "toppleSizeLimitHint": "只能對比攻擊者最多大一級的目標使用失衡。例如，中型可以使大型目標進行豁免，但不能對巨型目標使用。",
+    "pushPrompt": "{a} 命中 {b}。要推離幾呎？",
+    "pushSkip": "不推",
+    "toppleSizeBlocked": "{b} 的體型不符合 {a} 的失衡房規限制，略過體質豁免。",
     "toppleImmune": "{b} 未通過 DC {dc} 體質豁免，但免疫伏地。",
     "masteryMode": "武器精通",
     "masteryHint": "擲攻擊時讀取武器卡上的精通類型。欄位留白就略過該武器。",

@@ -40,13 +40,13 @@ export async function request(to, kind, payload) {
 }
 handle("decision",async (data,user) => {
   if (!user.isGM) return null;
-  return choice(t(data.title),t(data.prompt,data.values),data.options);
+  return choice(t(data.title),t(data.prompt,data.values),data.options,data.skipKey);
 });
-export function decide(actor,title,prompt,values,options) {
-  const user = owner(actor);
+export function decide(actor,title,prompt,values,options,{skipKey="skip",player}={}) {
+  const user = player?.active && !player.isGM && actor.testUserPermission(player,"OWNER") ? player : owner(actor);
   if (user?.id === game.user.id || (!game.user.isGM && actor.isOwner))
-    return choice(t(title),t(prompt,values),options);
-  return request(user,"decision",{title,prompt,values,options});
+    return choice(t(title),t(prompt,values),options,skipKey);
+  return request(user,"decision",{title,prompt,values,options,skipKey});
 }
 const locks = new Map();
 export async function locked(key, task) {

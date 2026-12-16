@@ -4,10 +4,18 @@ import {attackEffects,consume,mark,cleanup,deadline,expired,pushDestination} fro
 
 const kinds = new Set(["graze","sap","slow","topple","vex","push"]);
 const onDamage = new Set(["slow","vex"]);
+const sizeOrder = ["tiny","sm","med","lg","huge","grg"];
+const masterySwitches = {askBeforePush:true,toppleSizeLimit:false};
 const mode = () => game.settings.get(ID,"masteryMode");
 const details = roll => roll?.options?.[ID];
 const dispatch = (name,data) => request(game.users.activeGM,name,data);
 const report = err => {console.error(ID,err);ui.notifications.error(t("error"));};
+export function canTopple(attacker,target) {
+  if (!game.settings.get(ID,"toppleSizeLimit")) return true;
+  const sourceSize=sizeOrder.indexOf(attacker.system.traits?.size);
+  const targetSize=sizeOrder.indexOf(target.system.traits?.size);
+  return sourceSize>=0 && targetSize>=0 && targetSize<=sourceSize+1;
+}
 function mastery(activity,roll) {
   const weapon = activity?.item;
   if (activity?.type !== "attack" || weapon?.type !== "weapon" || !weapon.system.mastery) return null;
@@ -106,6 +114,13 @@ async function perform(event,user) {
     if (previous.includes(key) || mode()==="off" || (["sap","slow","vex"].includes(kind) && expired(event.until))) return;
     const remember=()=>target.setFlag(ID,"masteryEvents",[...previous.slice(-31),key]);
     const victim=target.actor, values={a:actor.name,b:target.name,kind:t(kind)};
+    const skipTopple = async () => {
+      await remember();
+      await message(actor,"toppleSizeBlocked",values);
+    };
+    if (kind==="topple" && !canTopple(actor,victim)) return skipTopple();
+    const ask = kind==="push" ? (mode()==="ask" || game.settings.get(ID,"askBeforePush"))
+      : mode()==="ask" && ["graze","slow","topple"].includes(kind);
     const types=[...(activity.item.system.damage?.base?.types ?? [])].filter(x=>Object.hasOwn(CONFIG.DND5E.damageTypes,x));
     let options=[["yes",label("masteryUse")]];
     if (kind==="graze") options=types.map(x=>[x,CONFIG.DND5E.damageTypes[x].label]);
@@ -117,7 +132,7 @@ async function perform(event,user) {
       const max=pushDestination(source.object,target.object,10);
       if (!max) {await remember();return;}
       const distances=new Set([max.feet]);
-      if (mode()==="ask") for (let n=1;n<10;n++) {
+      if (ask) for (let n=1;n<10;n++) {
         const shorter=pushDestination(source.object,target.object,n);
         if (shorter) distances.add(shorter.feet);
       }
@@ -125,15 +140,19 @@ async function perform(event,user) {
     }
     if (!options.length) return;
     let pick=options[0][0];
-    if (mode()==="ask" && ["graze","slow","topple","push"].includes(kind))
-      pick=await decide(actor,kind,"masteryPrompt",values,options);
-    if (!pick || mode()==="off") {await remember();return;}
+    if (ask) {
+      const push = kind==="push";
+      pick=await decide(actor,kind,push ? "pushPrompt" : "masteryPrompt",values,options,
+        push ? {skipKey:"pushSkip",player:user} : {});
+    }
+    if (!options.some(([id])=>id===pick) || mode()==="off") {await remember();return;}
     if (kind==="graze") {
       const value=Math.max(0,event.mod);
       if (value) await victim.applyDamage([{type:pick,value,properties:new Set(activity.item.system.properties)}]);
       await remember();
       await message(actor,"grazeResult",{...values,n:value,type:CONFIG.DND5E.damageTypes[pick].label});
     } else if (kind==="topple") {
+      if (ask && !canTopple(actor,victim)) return skipTopple();
       const dc=8+event.mod+event.prof;
       const saves=await victim.rollSavingThrow({ability:"con",target:dc},{configure:false});
       if (!saves?.length) return;
@@ -158,6 +177,10 @@ export function registerMastery() {
     name:"RulesQoL.masteryMode",hint:"RulesQoL.masteryHint",
     choices:{auto:"RulesQoL.masteryAuto",ask:"RulesQoL.masteryAsk",off:"RulesQoL.masteryOff"},
     onChange:value=>{if(value==="off") cleanup(true).catch(report);}});
+  for (const [key,enabled] of Object.entries(masterySwitches)) {
+    game.settings.register(ID,key,{scope:"world",config:true,type:Boolean,default:enabled,
+      name:"RulesQoL."+key,hint:"RulesQoL."+key+"Hint"});
+  }
   handle("masteryStrike",perform);
   handle("masteryConsume",async ({actor:uuid,entries},user)=>{
     const actor=fromUuidSync(uuid);
@@ -183,4 +206,9 @@ export function translateMasterySetting() {
   const setting=game.settings.settings.get(ID+".masteryMode");
   setting.name=t("masteryMode");setting.hint=t("masteryHint");
   setting.choices={auto:t("masteryAuto"),ask:t("masteryAsk"),off:t("masteryOff")};
+  for (const key of Object.keys(masterySwitches)) {
+    const toggle=game.settings.settings.get(ID+"."+key);
+    toggle.name=t(key);
+    toggle.hint=t(key+"Hint");
+  }
 }

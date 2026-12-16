@@ -1,5 +1,12 @@
 {
   "RulesQoL": {
+    "askBeforePush": "Ask before pushing on a hit",
+    "askBeforePushHint": "In automatic mastery mode, let the attacker choose a Push distance or decline. Other masteries resolve automatically.",
+    "toppleSizeLimit": "Limit Topple by target size (house rule)",
+    "toppleSizeLimitHint": "Topple can affect creatures up to one size larger than the attacker. A Medium attacker can force a Large creature to save, but cannot Topple a Huge creature.",
+    "pushPrompt": "{a} hit {b}. How far do you want to push the target?",
+    "pushSkip": "Don’t push",
+    "toppleSizeBlocked": "{b} does not meet the size limit for {a}’s Topple. Skip the Constitution save.",
     "toppleImmune": "{b} failed the DC {dc} Constitution save but is immune to the Prone condition.",
     "masteryMode": "Weapon Mastery",
     "masteryHint": "Read each weapon’s mastery field when rolling an attack. Leave the field empty to skip it.",

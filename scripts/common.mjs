@@ -47,7 +47,7 @@ export function t(key, values={}) {
 }
 export function warn(key) { ui.notifications.warn(t(key)); }
 export const label = (key,values={}) => ({key,values});
-export async function choice(title, prompt, options) {
+export async function choice(title, prompt, options, skipKey="skip") {
   if (!options.length) return null;
   options = options.map(([id,text]) => {
     if (typeof text === "string") return [id,text];
@@ -59,7 +59,7 @@ export async function choice(title, prompt, options) {
     window: {title}, content: `<p>${esc(prompt)}</p>${options.length > 1 ? '<select name="pick">' + html + '</select>' : ''}`,
     buttons: [{action:"use", label:options.length === 1 ? options[0][1] : t("choose"),
       callback:(_event,button) => button.form.elements.pick?.value ?? options[0][0]},
-      {action:"skip",label:t("skip"),default:true,callback:() => false}],
+      {action:"skip",label:t(skipKey),default:true,callback:() => false}],
     rejectClose:false, close:() => null
   });
 }

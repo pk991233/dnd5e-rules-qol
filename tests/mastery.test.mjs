@@ -1,6 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {deadline,expired,attackEffects,pushDestination} from "../scripts/mastery-effects.mjs";
+import {canTopple} from "../scripts/mastery.mjs";
+
+test("Topple house rule allows smaller, equal, and one-larger creatures across all six sizes",()=>{
+  let enabled=true;
+  globalThis.game={settings:{get:()=>enabled}};
+  const actor=size=>({system:{traits:{size}}});
+  const sizes=["tiny","sm","med","lg","huge","grg"];
+  for(const [attacker,source] of sizes.entries()) {
+    for(const [target,victim] of sizes.entries()) {
+      assert.equal(canTopple(actor(source),actor(victim)),target<=attacker+1,source+" vs "+victim);
+    }
+  }
+  assert.equal(canTopple(actor(undefined),actor("med")),false);
+  assert.equal(canTopple(actor("med"),actor(undefined)),false);
+  enabled=false;
+  assert.equal(canTopple(actor("tiny"),actor("grg")),true);
+});
 
 test("turn deadlines follow the source combatant, including out-of-turn attacks",()=>{
   const combat={id:"combat",scene:{id:"scene"},started:true,round:2,turn:0,
