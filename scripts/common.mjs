@@ -1,6 +1,7 @@
 export const ID = "dnd5e-rules-qol";
-export const rules = ["periapt", "survivor", "alert", "healer", "interception", "deflect"];
+export const rules = ["periapt", "survivor", "alert", "healer", "interception", "deflect", "agathys"];
 const aliases = {
+  agathys: ["armor-of-agathys", "armour-of-agathys", "艾嘉西斯之鎧", "艾嘉西斯之铠", "阿迦西斯之鎧", "阿迦西斯之铠", "阿迦西斯之鎧甲", "阿迦西斯之铠甲"],
   periapt: ["periapt-of-wound-closure", "癒合護身符", "愈合护身符", "傷口癒合護符", "伤口愈合护符"],
   survivor: ["survivor", "survivor-hypervigilance", "hypervigilance", "生存者", "高度警戒"],
   alert: ["alert", "initiative-swap", "警戒", "警觉", "先攻互換", "先攻互换"],

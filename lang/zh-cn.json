@@ -1,5 +1,7 @@
 {
   "RulesQoL": {
+    "agathys": "艾嘉西斯之铠（2024）",
+    "agathysHit": "{attacker} 以近战攻击命中 {defender}。{level} 环艾嘉西斯之铠造成 {n} 点寒冷伤害，再应用攻击者的抗性或免疫。",
     "askBeforePush": "推离命中后先询问",
     "askBeforePushHint": "武器精通设为「自动应用」时，让攻击者选择推离距离或不推，其他精通照常结算。",
     "toppleSizeLimit": "失衡限制目标体型（房规）",

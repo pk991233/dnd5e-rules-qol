@@ -1,5 +1,7 @@
 {
   "RulesQoL": {
+    "agathys": "Armor of Agathys (2024)",
+    "agathysHit": "{attacker} hit {defender} in melee. Armor of Agathys (level {level}) deals {n} cold damage before resistance or immunity.",
     "askBeforePush": "Ask before pushing on a hit",
     "askBeforePushHint": "In automatic mastery mode, let the attacker choose a Push distance or decline. Other masteries resolve automatically.",
     "toppleSizeLimit": "Limit Topple by target size (house rule)",
