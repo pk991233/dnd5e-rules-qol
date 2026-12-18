@@ -1,11 +1,12 @@
 import {ID,t,label,message,tokenFor,midi} from "./common.mjs";
 import {request,handle,locked,decide} from "./requests.mjs";
-import {attackEffects,consume,mark,cleanup,deadline,expired,pushDestination} from "./mastery-effects.mjs";
+import {attackEffects,consume,mark,cleanup,deadline,slowDeadline,expired,pushDestination} from "./mastery-effects.mjs";
+import {grazeDamage,registerGraze} from "./graze.mjs";
 
 const kinds = new Set(["graze","sap","slow","topple","vex","push"]);
 const onDamage = new Set(["slow","vex"]);
 const sizeOrder = ["tiny","sm","med","lg","huge","grg"];
-const masterySwitches = {askBeforePush:true,toppleSizeLimit:false};
+const masterySwitches = {askBeforePush:true,pushOffGrid:false,toppleSizeLimit:false};
 const mode = () => game.settings.get(ID,"masteryMode");
 const details = roll => roll?.options?.[ID];
 const dispatch = (name,data) => request(game.users.activeGM,name,data);
@@ -40,7 +41,7 @@ function prepare(config) {
     actor:actor.uuid,item:activity.item.id,activity:activity.id,
     targets:targets.map(x=>({uuid:x.document.uuid,ac:x.actor.system.attributes.ac?.value})),
     effects:effects.map(e=>[e.id,e.getFlag(ID,"masteryEffect").revision]),
-    start:deadline(source?.document,"sap"),end:deadline(source?.document,"vex")};
+    start:deadline(source?.document,"sap"),slow:slowDeadline(source?.document,actor),end:deadline(source?.document,"vex")};
   for (const r of config.rolls) (r.options ??= {})[ID] = data;
 }
 function packet(activity,roll,target,phase) {
@@ -49,7 +50,7 @@ function packet(activity,roll,target,phase) {
       (phase === "miss") !== (kind === "graze") || !data.targets.some(x=>x.uuid === target)) return;
   const mod = activity.attack?.ability === "none" ? 0 : Number(roll.data?.mod ?? activity.getRollData().mod ?? 0);
   return {id:data.id,kind,source:data.source,actor:data.actor,item:data.item,activity:data.activity,
-    target,phase,mod,prof:Number(activity.actor.system.attributes.prof),until:kind === "vex" ? data.end : data.start};
+    target,phase,mod,prof:Number(activity.actor.system.attributes.prof),until:kind === "vex" ? data.end : kind === "slow" ? data.slow ?? data.start : data.start};
 }
 async function afterRoll(rolls,{subject}) {
   const roll=rolls?.[0], data=details(roll);
@@ -129,11 +130,12 @@ async function perform(event,user) {
       if (source.parent !== target.parent || !source.object || !target.object || target.parent !== canvas.scene) {
         ui.notifications.warn(t("pushScene"));return;
       }
-      const max=pushDestination(source.object,target.object,10);
+      const offGrid=game.settings.get(ID,"pushOffGrid");
+      const max=pushDestination(source.object,target.object,10,offGrid);
       if (!max) {await remember();return;}
       const distances=new Set([max.feet]);
       if (ask) for (let n=1;n<10;n++) {
-        const shorter=pushDestination(source.object,target.object,n);
+        const shorter=pushDestination(source.object,target.object,n,offGrid);
         if (shorter) distances.add(shorter.feet);
       }
       options=[...distances].sort((a,b)=>b-a).map(ft=>[String(ft),label("pushFeet",{n:Number(ft.toFixed(2))})]);
@@ -148,9 +150,8 @@ async function perform(event,user) {
     if (!options.some(([id])=>id===pick) || mode()==="off") {await remember();return;}
     if (kind==="graze") {
       const value=Math.max(0,event.mod);
-      if (value) await victim.applyDamage([{type:pick,value,properties:new Set(activity.item.system.properties)}]);
+      await grazeDamage(actor,target,activity.item,pick,value);
       await remember();
-      await message(actor,"grazeResult",{...values,n:value,type:CONFIG.DND5E.damageTypes[pick].label});
     } else if (kind==="topple") {
       if (ask && !canTopple(actor,victim)) return skipTopple();
       const dc=8+event.mod+event.prof;
@@ -162,7 +163,7 @@ async function perform(event,user) {
       await remember();
       await message(actor,failed ? (immune ? "toppleImmune" : "toppleFail") : "topplePass",{...values,dc});
     } else if (kind==="push") {
-      const dest=pushDestination(source.object,target.object,Number(pick));
+      const dest=pushDestination(source.object,target.object,Number(pick),game.settings.get(ID,"pushOffGrid"));
       if (!dest) return;
       await target.update({x:dest.x,y:dest.y});
       await remember(); await message(actor,"pushResult",{...values,n:dest.feet});
@@ -173,6 +174,7 @@ async function perform(event,user) {
   });
 }
 export function registerMastery() {
+  registerGraze();
   game.settings.register(ID,"masteryMode",{scope:"world",config:true,type:String,default:"auto",
     name:"RulesQoL.masteryMode",hint:"RulesQoL.masteryHint",
     choices:{auto:"RulesQoL.masteryAuto",ask:"RulesQoL.masteryAsk",off:"RulesQoL.masteryOff"},

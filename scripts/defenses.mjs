@@ -1,6 +1,7 @@
 import {ID, has, items, impaired, tokenFor, feet, visible, clearLine, availableUses, label, warn, message, midi} from "./common.mjs";
 import {request, decide, handle, locked} from "./requests.mjs";
 import {nativeDamageOptions} from "./mastery.mjs";
+import {cannotReact} from "./reactions.mjs";
 
 const physical = new Set(["bludgeoning","piercing","slashing"]);
 const damaging = entry => Number.isFinite(entry.value) && entry.value > 0 && Object.hasOwn(CONFIG.DND5E.damageTypes,entry.type);
@@ -19,7 +20,7 @@ function reactionCycle(token) {
   return `${combat.id}/${combat.round - (combat.turn < index ? 1 : 0)}`;
 }
 function canReact(token) {
-  if (impaired(token.actor) || midi()?.hasUsedReaction?.(token.actor)) return false;
+  if (impaired(token.actor) || cannotReact(token.actor) || midi()?.hasUsedReaction?.(token.actor)) return false;
   const mark = token.actor.getFlag(ID,"reaction"), cycle = reactionCycle(token);
   if (!mark) return true;
   return cycle ? mark.cycle !== cycle : Boolean(mark.cycle) || game.time.worldTime >= mark.at + 6

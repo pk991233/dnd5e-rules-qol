@@ -1,5 +1,11 @@
 {
   "RulesQoL": {
+    "pushOffGrid": "允許推離停在格線之間",
+    "pushOffGridHint": "預設關閉。在有格線的場景中，推離只會停在適合該棋子大小的合法格位。開啟後可沿推離方向停在格位之間。",
+    "grazeUndo": "撤回擦掠傷害",
+    "grazeUndone": "已撤回擦掠傷害",
+    "grazeMissing": "找不到當時受傷的角色。",
+    "slowedReaction": "受緩慢術影響期間無法使用反應。",
     "agathys": "艾嘉西斯之鎧（2024）",
     "agathysHit": "{attacker} 以近戰攻擊命中 {defender}。{level} 環艾嘉西斯之鎧造成 {n} 點寒冷傷害，再套用攻擊者的抗性或免疫。",
     "askBeforePush": "推離命中後先詢問",

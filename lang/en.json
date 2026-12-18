@@ -1,5 +1,11 @@
 {
   "RulesQoL": {
+    "pushOffGrid": "Allow Push to end between grid spaces",
+    "pushOffGridHint": "Off by default. On gridded scenes, the destination snaps to a legal position for the token. Enable for free placement along the push direction.",
+    "grazeUndo": "Undo Graze damage",
+    "grazeUndone": "Graze damage undone",
+    "grazeMissing": "The damaged actor is no longer available.",
+    "slowedReaction": "A creature affected by the Slow spell cannot take reactions.",
     "agathys": "Armor of Agathys (2024)",
     "agathysHit": "{attacker} hit {defender} in melee. Armor of Agathys (level {level}) deals {n} cold damage before resistance or immunity.",
     "askBeforePush": "Ask before pushing on a hit",

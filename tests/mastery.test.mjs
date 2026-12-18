@@ -48,10 +48,11 @@ test("Vex only qualifies on the marked source and target, while Sap applies to a
 });
 test("Push stops at walls, tokens and scene bounds; zero direction never moves",()=>{
   const scene={grid:{units:"ft"}};
-  const token=(x,y)=>({center:{x:x+50,y:y+50},w:100,h:100,document:{x,y,elevation:0,parent:scene},checkCollision:()=>false});
+  const token=(x,y)=>({center:{x:x+50,y:y+50},w:100,h:100,document:{x,y,elevation:0,parent:scene,
+    getSnappedPosition:p=>({x:Math.round(p.x/100)*100,y:Math.round(p.y/100)*100})},checkCollision:()=>false});
   const a=token(0,0),b=token(100,0);
   globalThis.canvas={scene,dimensions:{sceneRect:{x:0,y:0,right:1000,bottom:1000}},
-    grid:{size:100,distance:5},tokens:{placeables:[a,b]}};
+    grid:{size:100,distance:5,isSquare:true,measurePath:([p,q])=>({distance:Math.max(Math.abs(p.x-q.x),Math.abs(p.y-q.y))/20})},tokens:{placeables:[a,b]}};
   assert.deepEqual(pushDestination(a,b,10),{x:300,y:0,feet:10});
   b.checkCollision=p=>p.x>=350;assert.equal(pushDestination(a,b,10).feet,5);
   b.checkCollision=()=>false;canvas.tokens.placeables.push(token(300,0));assert.equal(pushDestination(a,b,10).feet,5);

@@ -2,6 +2,25 @@ import {ID,t} from "./common.mjs";
 import {locked} from "./requests.mjs";
 
 const flag = effect => effect?.getFlag(ID,"masteryEffect");
+function isSourceTurn(combat, member) {
+  const current = combat.combatant;
+  return !!current && (current.id === member.id || !!combat.getSharedTurnMembers?.(current)?.some(c => c.id === member.id));
+}
+export function slowDeadline(source, actor) {
+  const eligible = c => c?.started && (!source || c.scene?.id === source.parent?.id);
+  const combats = new Set([game.combat, ...game.combats]);
+  for (const combat of combats) {
+    if (!eligible(combat)) continue;
+    const members = combat.combatants.contents;
+    const exact = source && members.find(c => c.tokenId === source.id);
+    const matched = exact ? [exact] : members.filter(c => c.actor?.uuid === actor?.uuid);
+    const member = matched.length <= 1 ? matched[0] : matched.find(c => isSourceTurn(combat,c))
+      ?? [...combat.turns.slice(combat.turn+1), ...combat.turns.slice(0,combat.turn+1)].find(c => matched.includes(c));
+    if (member) return {combat:combat.id, combatant:member.id, sourceTurn:true, appliedRound:combat.round,
+      appliedTurn:isSourceTurn(combat,member) ? combat.combatant.id : null};
+  }
+  return {time:game.time.worldTime+6};
+}
 export function deadline(source,kind) {
   const combat = game.combats.find(c => c.started && c.scene?.id === source?.parent.id && c.turns.some(x => x.tokenId === source.id));
   if (!combat) return {time:game.time.worldTime + (kind === "vex" ? 12 : 6)};
@@ -13,6 +32,11 @@ export function expired(lease) {
   if (!lease.combat) return game.time.worldTime >= lease.time;
   const combat = game.combats.get(lease.combat);
   if (!combat?.started) return true;
+  if (lease.sourceTurn) {
+    const member = combat.combatants.get(lease.combatant);
+    return !member || (isSourceTurn(combat,member) &&
+      (combat.round !== lease.appliedRound || combat.combatant.id !== lease.appliedTurn));
+  }
   const index = combat.turns.findIndex(c => c.id === lease.combatant);
   return index < 0 || combat.round > lease.round ||
     (combat.round === lease.round && (lease.end ? combat.turn > index : combat.turn >= index));
@@ -72,7 +96,7 @@ export async function cleanup(force=false) {
     });
   }
 }
-export function pushDestination(source,target,maxFeet) {
+export function pushDestination(source,target,maxFeet,allowOffGrid=false) {
   // Token rendering interpolates x/y while animating. Measure from the committed positions.
   const committed = token => token.document._source ?? token.document;
   const position=committed(target), attacker=committed(source);
@@ -82,16 +106,22 @@ export function pushDestination(source,target,maxFeet) {
   if (!length || target.document.parent !== canvas.scene) return null;
   const metric = /^(m|met(?:er|re)s?|公尺|米)$/i.test(canvas.scene.grid.units.trim());
   const gridFeet = canvas.grid.distance * (metric ? 5 / 1.5 : 1);
-  const step = canvas.grid.isGridless ? 1 : Math.min(gridFeet,5);
+  const snap = !allowOffGrid && !canvas.grid.isGridless;
+  if (snap && typeof target.document.getSnappedPosition !== "function") return null;
+  const step = snap ? Math.min(gridFeet/4,1) : 1;
   const rect = canvas.dimensions.sceneRect, doc = target.document;
   const diagonal = canvas.grid.isSquare && Math.abs(Math.abs(dx)-Math.abs(dy)) < 0.01;
   let last = null;
   for (let i=1;i<=Math.ceil(maxFeet/step);i++) {
     // A square-grid diagonal uses the scene's diagonal ruler rule.
-    const pixels = diagonal ? i*canvas.grid.size*Math.SQRT2 : i*step*canvas.grid.size/gridFeet;
-    const x=position.x+Math.round(dx/length*pixels), y=position.y+Math.round(dy/length*pixels);
+    const pixels = Math.min(i*step,maxFeet)*canvas.grid.size/gridFeet*(snap && diagonal ? Math.SQRT2 : 1);
+    const raw={x:position.x+Math.round(dx/length*pixels), y:position.y+Math.round(dy/length*pixels)};
+    const {x,y}=snap ? doc.getSnappedPosition(raw) : raw;
+    if ((x===position.x && y===position.y) || (last?.x===x && last?.y===y)) continue;
+    if ((x-position.x)*dx+(y-position.y)*dy<=0) continue;
     const center={x:x+target.w/2,y:y+target.h/2};
-    const ft=diagonal ? canvas.grid.measurePath([origin,center]).distance*(metric ? 5/1.5 : 1) : i*step;
+    const ft=snap ? canvas.grid.measurePath([origin,center]).distance*(metric ? 5/1.5 : 1) : Math.min(maxFeet,i*step);
+    if (!(ft>0)) continue;
     if (ft>maxFeet+0.001) break;
     if (x<rect.x || y<rect.y || x+target.w>rect.right || y+target.h>rect.bottom ||
         target.checkCollision(center,{origin,type:"move",mode:"any"})) break;
