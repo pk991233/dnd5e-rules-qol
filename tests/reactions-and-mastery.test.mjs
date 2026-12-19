@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {ID} from "../scripts/common.mjs";
 import {expired,pushDestination,slowDeadline} from "../scripts/mastery-effects.mjs";
 import {cannotReact,filterReactions,registerReactions} from "../scripts/reactions.mjs";
-import {grazeDamage,registerGraze} from "../scripts/graze.mjs";
+import {registerDamageCards} from "../scripts/damage-cards.mjs";
+import {grazeDamage} from "../scripts/graze.mjs";
 import {request} from "../scripts/requests.mjs";
 
 function setup() {
@@ -135,10 +136,10 @@ test("native Graze card restores exactly the HP and temporary HP lost, including
   globalThis.fromUuid=async()=>victim;
   globalThis.ChatMessage={getSpeaker:()=>({}),applyRollMode:()=>{},create:async data=>{
     const receipt=data.flags[ID].grazeDamage;
-    const doc={id:"card1",author:game.user,getFlag:()=>receipt,update:async()=>{receipt.undone=true;}};
+    const doc={id:"card1",author:game.user,getFlag:(_ns,key)=>key==="damageCard"?undefined:receipt,update:async()=>{receipt.undone=true;}};
     game.messages.set(doc.id,doc);return doc;
   }};
-  registerGraze();
+  registerDamageCards();
   const doc=await grazeDamage(actor,{name:"Target",actor:victim},{system:{properties:[]}},"slashing",4);
   assert.deepEqual([hp.value,hp.temp],[13,0]);
   hp.value-=3;

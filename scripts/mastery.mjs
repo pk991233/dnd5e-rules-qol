@@ -1,7 +1,7 @@
 import {ID,t,label,message,tokenFor,midi} from "./common.mjs";
 import {request,handle,locked,decide} from "./requests.mjs";
 import {attackEffects,consume,mark,cleanup,deadline,slowDeadline,expired,pushDestination} from "./mastery-effects.mjs";
-import {grazeDamage,registerGraze} from "./graze.mjs";
+import {grazeDamage} from "./graze.mjs";
 
 const kinds = new Set(["graze","sap","slow","topple","vex","push"]);
 const onDamage = new Set(["slow","vex"]);
@@ -174,7 +174,6 @@ async function perform(event,user) {
   });
 }
 export function registerMastery() {
-  registerGraze();
   game.settings.register(ID,"masteryMode",{scope:"world",config:true,type:String,default:"auto",
     name:"RulesQoL.masteryMode",hint:"RulesQoL.masteryHint",
     choices:{auto:"RulesQoL.masteryAuto",ask:"RulesQoL.masteryAsk",off:"RulesQoL.masteryOff"},

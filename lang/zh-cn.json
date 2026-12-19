@@ -2,6 +2,11 @@
   "RulesQoL": {
     "pushOffGrid": "允许推离停在格线之间",
     "pushOffGridHint": "默认关闭。在有格线的场景中，推离只会停在适合该棋子大小的合法格位。开启后可沿推离方向停在格位之间。",
+    "damageUndo": "撤回伤害",
+    "damageUndone": "已撤回伤害",
+    "damageLoss": "实扣生命值 {hp} 点，临时生命值 {temp} 点。",
+    "reducedDamageCard": "本次攻击减伤 {n} 点后，对 {target} 结算剩余伤害。",
+    "damageCardFailed": "无法保存伤害卡。",
     "grazeUndo": "撤回擦掠伤害",
     "grazeUndone": "已撤回擦掠伤害",
     "grazeMissing": "找不到当时受伤的角色。",

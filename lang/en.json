@@ -2,6 +2,11 @@
   "RulesQoL": {
     "pushOffGrid": "Allow Push to end between grid spaces",
     "pushOffGridHint": "Off by default. On gridded scenes, the destination snaps to a legal position for the token. Enable for free placement along the push direction.",
+    "damageUndo": "Undo damage",
+    "damageUndone": "Damage undone",
+    "damageLoss": "HP lost: {hp} · Temporary HP lost: {temp}",
+    "reducedDamageCard": "After a reduction of {n}, the remaining attack damage was resolved against {target}.",
+    "damageCardFailed": "The damage card could not be saved.",
     "grazeUndo": "Undo Graze damage",
     "grazeUndone": "Graze damage undone",
     "grazeMissing": "The damaged actor is no longer available.",

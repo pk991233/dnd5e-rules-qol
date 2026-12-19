@@ -1,4 +1,5 @@
-import {ID, matches, message, midi, t} from "./common.mjs";
+import {ID, matches, midi, t} from "./common.mjs";
+import {withDamageCard} from "./damage-cards.mjs";
 import {handle, locked, request} from "./requests.mjs";
 
 const wardKey = "agathys";
@@ -132,9 +133,9 @@ async function retaliate(event, user) {
     const value = data.level * 5;
     const options = {};
     receipts.set(options, [...seen.slice(-31), key]);
-    await attacker.applyDamage([{value, type:"cold", properties:new Set(["mgc","spell"])}], options);
-    if (!attacker.getFlag(ID, "agathysHits")?.includes(key)) return;
-    await message(defender, "agathysHit", {attacker:attacker.name, defender:defender.name, level:data.level, n:value});
+    const values = {attacker:attacker.name, defender:defender.name, level:data.level, n:value};
+    await withDamageCard(defender,attacker,options,"agathysHit",values,
+      () => attacker.applyDamage([{value,type:"cold",properties:new Set(["mgc","spell"])}],options));
   });
 }
 

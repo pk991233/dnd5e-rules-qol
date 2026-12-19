@@ -2,6 +2,7 @@ import {ID, has, items, impaired, tokenFor, feet, visible, clearLine, availableU
 import {request, decide, handle, locked} from "./requests.mjs";
 import {nativeDamageOptions} from "./mastery.mjs";
 import {cannotReact} from "./reactions.mjs";
+import {withDamageCard} from "./damage-cards.mjs";
 
 const physical = new Set(["bludgeoning","piercing","slashing"]);
 const damaging = entry => Number.isFinite(entry.value) && entry.value > 0 && Object.hasOwn(CONFIG.DND5E.damageTypes,entry.type);
@@ -60,8 +61,9 @@ async function redirect(who,ranged,types,valid) {
   if (!saves?.length) {await focus.update({"system.uses.spent":focus.system.uses.spent-1});return;}
   if (saves[0].total >= dc) {await message(actor,"redirectSaved",{b:target.name,dc});return;}
   const roll = await new Roll(`2d${faces} + ${dex}`).evaluate();
-  await target.actor.applyDamage([{type,value:Math.max(0,roll.total)}]);
-  await message(actor,"redirectHit",{b:target.name,type:CONFIG.DND5E.damageTypes[type].label,dc},roll);
+  const options = {};
+  await withDamageCard(actor,target.actor,options,"redirectHit",{b:target.name,type:CONFIG.DND5E.damageTypes[type].label,dc},
+    () => target.actor.applyDamage([{type,value:Math.max(0,roll.total)}],options),roll);
 }
 const resolved = new Map();
 handle("defense",async (data,user,valid) => {
@@ -146,7 +148,11 @@ function registerNative() {
       if (hit) {
         nativeDamageOptions(hit,this,options);
         const amount = await defense(hit.source,tokenFor(this),hit.activity,hit.mode,parts,msg.uuid);
-        if (amount>0) parts = reduceParts(parts,amount);
+        if (amount>0) {
+          const reduced = reduceParts(parts,amount);
+          return withDamageCard(hit.activity.actor,this,options,"reducedDamageCard",{target:this.name,n:amount},
+            () => original.call(this,reduced,options));
+        }
       }
     }
     return original.call(this,parts,options);
@@ -163,6 +169,9 @@ export function registerDefenses() {
     const raw = [...base,...bonus];
     const budget = await defense(w.token,victim,w.activity,w.attackRoll?.options?.attackMode,raw,w.itemCardUuid ?? w.id);
     if (!budget) return;
+    if (!/card/i.test(midi()?.configSettings?.().autoApplyDamage ?? "")) {
+      (d.calcDamageOptions ??= {}).rulesQoLReduction = budget;
+    }
     const reduced = reduceParts(raw,budget);
     const combined = [];
     const updatedRaw = [];

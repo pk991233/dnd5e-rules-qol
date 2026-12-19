@@ -1,5 +1,4 @@
 import {ID,esc,midi,t,message} from "./common.mjs";
-import {handle,locked,request} from "./requests.mjs";
 
 export async function grazeDamage(actor,target,item,type,value) {
   const victim=target.actor, detail=[{type,value,properties:new Set(item.system.properties)}];
@@ -17,39 +16,4 @@ export async function grazeDamage(actor,target,item,type,value) {
   const data={speaker:ChatMessage.getSpeaker({actor}),content:esc(t("grazeResult",values)),flags:{[ID]:{grazeDamage:receipt}}};
   ChatMessage.applyRollMode(data,game.settings.get("core","rollMode"));
   return ChatMessage.create(data);
-}
-export function registerGraze() {
-  Hooks.on("renderChatMessageHTML",(doc,element)=>{
-    const receipt=doc.getFlag(ID,"grazeDamage");
-    if (!receipt || !game.user.isGM || (!receipt.hp && !receipt.temp)) return;
-    const button=document.createElement("button");
-    button.type="button";button.disabled=receipt.undone;
-    button.textContent=t(receipt.undone?"grazeUndone":"grazeUndo");
-    button.onclick=async ()=>{
-      button.disabled=true;
-      try { await request(game.users.activeGM,"undoGraze",{id:doc.id}); }
-      finally { button.disabled=!!doc.getFlag(ID,"grazeDamage")?.undone; }
-    };
-    element.querySelector(".message-content")?.append(button);
-  });
-  handle("undoGraze",async ({id},user)=>{
-    if (!user.isGM || game.user.id!==game.users.activeGM?.id) return;
-    const doc=game.messages.get(id), receipt=doc?.getFlag(ID,"grazeDamage");
-    if (!doc?.author?.isGM || !receipt) return;
-    const actor=await fromUuid(receipt.target);
-    if (!actor) return ui.notifications.warn(t("grazeMissing"));
-    return locked("undoGraze:"+actor.uuid,async ()=>{
-      if (doc.getFlag(ID,"grazeDamage").undone) return;
-      // Mark the HP transaction atomically so retrying a failed chat update is safe.
-      if (!actor.getFlag(ID,"grazeRefunds")?.[id]) {
-        const hp=actor.system.attributes.hp;
-        const update={[`flags.${ID}.grazeRefunds.${id}`]:true};
-        if (receipt.hp) update["system.attributes.hp.value"]=Math.min(hp.effectiveMax??hp.max,hp.value+receipt.hp);
-        if (receipt.temp) update["system.attributes.hp.temp"]=Math.max(hp.temp??0,Math.min((hp.temp??0)+receipt.temp,receipt.tempBefore??receipt.temp));
-        await actor.update(update);
-      }
-      await doc.update({[`flags.${ID}.grazeDamage.undone`]:true});
-      await actor.update({[`flags.${ID}.grazeRefunds.-=${id}`]:null});
-    });
-  });
 }

@@ -6,10 +6,12 @@ import {registerDefenses} from "./defenses.mjs";
 import {registerMastery,translateMasterySetting} from "./mastery.mjs";
 import {registerAgathys} from "./agathys.mjs";
 import {registerReactions} from "./reactions.mjs";
+import {registerDamageCards} from "./damage-cards.mjs";
 Hooks.once("init",() => {
   if (game.release.generation !== 13 || game.system.id !== "dnd5e" || !game.system.version.startsWith("5.")) return;
   for (const key of rules) game.settings.register(ID,key,{name:"RulesQoL."+key,scope:"world",config:true,type:Boolean,default:true});
   registerRequests();
+  registerDamageCards();
   registerDice();
   registerMedic();
   registerDefenses();
