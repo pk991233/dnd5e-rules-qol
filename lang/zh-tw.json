@@ -1,5 +1,11 @@
 {
   "RulesQoL": {
+    "eldritchSmite": "魔能重斬（命中後伏地）",
+    "smiteConfirm": "確認「{weapon}」是你的契約武器，並消耗 1 個 {level} 環契約法術位使用魔能重斬？",
+    "smitePick": "這次魔能重斬用在哪個已命中的目標？",
+    "smiteUse": "對 {target} 使用魔能重斬",
+    "smiteDamage": "魔能重斬對 {target} 造成力場傷害。",
+    "smiteCombined": "對 {target} 結算本次攻擊（含魔能重斬）的傷害。",
     "pushOffGrid": "允許推離停在格線之間",
     "pushOffGridHint": "預設關閉。在有格線的場景中，推離只會停在適合該棋子大小的合法格位。開啟後可沿推離方向停在格位之間。",
     "damageUndo": "撤回傷害",

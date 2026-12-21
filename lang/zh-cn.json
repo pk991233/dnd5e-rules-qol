@@ -1,5 +1,11 @@
 {
   "RulesQoL": {
+    "eldritchSmite": "魔能重斩（命中后倒地）",
+    "smiteConfirm": "确认「{weapon}」是你的契约武器，并消耗 1 个 {level} 环契约法术位使用魔能重斩？",
+    "smitePick": "这次魔能重斩用在哪个已命中的目标？",
+    "smiteUse": "对 {target} 使用魔能重斩",
+    "smiteDamage": "魔能重斩对 {target} 造成力场伤害。",
+    "smiteCombined": "对 {target} 结算本次攻击（含魔能重斩）的伤害。",
     "pushOffGrid": "允许推离停在格线之间",
     "pushOffGridHint": "默认关闭。在有格线的场景中，推离只会停在适合该棋子大小的合法格位。开启后可沿推离方向停在格位之间。",
     "damageUndo": "撤回伤害",

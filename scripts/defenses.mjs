@@ -3,6 +3,7 @@ import {request, decide, handle, locked} from "./requests.mjs";
 import {nativeDamageOptions} from "./mastery.mjs";
 import {cannotReact} from "./reactions.mjs";
 import {withDamageCard} from "./damage-cards.mjs";
+import {paidSmite} from "./eldritch-smite.mjs";
 
 const physical = new Set(["bludgeoning","piercing","slashing"]);
 const damaging = entry => Number.isFinite(entry.value) && entry.value > 0 && Object.hasOwn(CONFIG.DND5E.damageTypes,entry.type);
@@ -148,9 +149,9 @@ function registerNative() {
       if (hit) {
         nativeDamageOptions(hit,this,options);
         const amount = await defense(hit.source,tokenFor(this),hit.activity,hit.mode,parts,msg.uuid);
-        if (amount>0) {
-          const reduced = reduceParts(parts,amount);
-          return withDamageCard(hit.activity.actor,this,options,"reducedDamageCard",{target:this.name,n:amount},
+        if (amount>0 || (game.settings.get(ID,"eldritchSmite") && paidSmite(msg.rolls))) {
+          const reduced = amount ? reduceParts(parts,amount) : parts;
+          return withDamageCard(hit.activity.actor,this,options,amount ? "reducedDamageCard" : "smiteCombined",{target:this.name,n:amount},
             () => original.call(this,reduced,options));
         }
       }
@@ -168,10 +169,11 @@ export function registerDefenses() {
     const base = details.rawdefaultDamage ?? [], bonus = details.rawbonusDamage ?? [];
     const raw = [...base,...bonus];
     const budget = await defense(w.token,victim,w.activity,w.attackRoll?.options?.attackMode,raw,w.itemCardUuid ?? w.id);
-    if (!budget) return;
     if (!/card/i.test(midi()?.configSettings?.().autoApplyDamage ?? "")) {
-      (d.calcDamageOptions ??= {}).rulesQoLReduction = budget;
+      if (budget) (d.calcDamageOptions ??= {}).rulesQoLReduction = budget;
+      else if (game.settings.get(ID,"eldritchSmite") && paidSmite(w.damageRolls)) (d.calcDamageOptions ??= {}).rulesQoLSmite = true;
     }
+    if (!budget) return;
     const reduced = reduceParts(raw,budget);
     const combined = [];
     const updatedRaw = [];

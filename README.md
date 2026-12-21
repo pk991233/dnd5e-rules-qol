@@ -6,7 +6,14 @@
 
 ## 安裝
 
-在 Foundry 設定頁選「附加模組 → 安裝模組」，貼上 [安裝資訊網址](https://github.com/pk991233/dnd5e-rules-qol/releases/latest/download/module.json)。進入世界後在「管理模組」啟用。手動安裝可下載 [v0.6.0 ZIP](https://github.com/pk991233/dnd5e-rules-qol/releases/download/v0.6.0/dnd5e-rules-qol.zip)，將內容解壓到 `Data/modules/dnd5e-rules-qol/` 後重啟 Foundry。
+在 Foundry 設定頁選「附加模組 → 安裝模組」，貼上 [安裝資訊網址](https://github.com/pk991233/dnd5e-rules-qol/releases/latest/download/module.json)。進入世界後在「管理模組」啟用。手動安裝可下載 [v0.7.0 ZIP](https://github.com/pk991233/dnd5e-rules-qol/releases/download/v0.7.0/dnd5e-rules-qol.zip)，將內容解壓到 `Data/modules/dnd5e-rules-qol/` 後重啟 Foundry。
+
+## 魔能重斬
+
+攻擊前指定目標，並讓 GM 在線。角色卡須有「魔能重斬」或 Eldritch Smite。使用重斬命中後，巨型（Huge）或更小的生物自動伏地，免擲豁免。超巨型（Gargantuan）或免疫伏地的目標仍照常承受力場傷害。GM 可在模組設定單獨關閉此功能。
+
+- **只啟用規則輔助**時，武器命中後會詢問是否以該契約武器重斬。確認後消耗 1 個契約法術位，額外造成（環位＋1）d8 力場傷害，重擊依系統設定加骰，GM 可用重斬傷害卡撤回。戰鬥中每回合可使用一次。
+- **啟用額外傷害選擇**時，在原傷害視窗勾選「魔能重斬」。扣環、擲骰與傷害沿用該次攻擊，規則輔助處理伏地。同一次攻擊命中多個目標時會讓攻擊者選擇重斬對象。原生 dnd5e 與 Midi-QOL 均支援。
 
 ## 艾嘉西斯之鎧（2024）
 

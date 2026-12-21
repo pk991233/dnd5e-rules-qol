@@ -24,7 +24,7 @@ async function createCard(source, key, values, receipt, roll) {
 }
 
 // Create the card before changing HP. The target keeps its receipt until the card is final.
-export async function withDamageCard(source, target, options, key, values, apply, roll) {
+export async function withDamageCard(source, target, options, key, values, apply, roll, onRecorded) {
   return locked("damageCard:"+target.uuid,async ()=>{
     const card = await createCard(source,key,values,{target:target.uuid,pending:true},roll);
     if (!card) throw Error(t("damageCardFailed"));
@@ -35,6 +35,7 @@ export async function withDamageCard(source, target, options, key, values, apply
       applying.delete(options);
       const receipt = target.getFlag(ID,pendingKey)?.[card.id];
       if (receipt) {
+        onRecorded?.(receipt);
         await card.update({[`flags.${ID}.${cardKey}`]:{...receipt,pending:false}});
         await target.update({[`flags.${ID}.${pendingKey}.-=${card.id}`]:null});
       } else await card.delete();
@@ -78,14 +79,14 @@ export function registerDamageCards() {
   Hooks.on("dnd5e.preApplyDamage",(actor,_amount,updates,options)=>{
     const id = applying.get(options);
     if (id) updates[`flags.${ID}.${pendingKey}.${id}`] = hpLoss(actor,updates);
-    else if (options?.rulesQoLReduction)
+    else if (options?.rulesQoLReduction || options?.rulesQoLSmite)
       midiReceipts.set(options,hpLoss(actor,updates));
   });
   Hooks.on("dnd5e.applyDamage",(actor,_amount,options)=>{
     const receipt = midiReceipts.get(options);
     if (!receipt) return;
     midiReceipts.delete(options);
-    createCard(actor,"reducedDamageCard",{target:actor.name,n:options.rulesQoLReduction},receipt)
+    createCard(actor,options.rulesQoLReduction ? "reducedDamageCard" : "smiteCombined",{target:actor.name,n:options.rulesQoLReduction},receipt)
       .catch(error=>{console.error(ID,error); ui.notifications.error(t("damageCardFailed"));});
   });
   Hooks.on("renderChatMessageHTML",(doc,element)=>{

@@ -1,5 +1,11 @@
 {
   "RulesQoL": {
+    "eldritchSmite": "Eldritch Smite (knock prone on a hit)",
+    "smiteConfirm": "Use Eldritch Smite with {weapon} as your pact weapon and expend a level {level} Pact Magic slot?",
+    "smitePick": "Which hit target received this Eldritch Smite?",
+    "smiteUse": "Smite {target}",
+    "smiteDamage": "Eldritch Smite deals Force damage to {target}.",
+    "smiteCombined": "Apply the attack damage to {target}, including Eldritch Smite.",
     "pushOffGrid": "Allow Push to end between grid spaces",
     "pushOffGridHint": "Off by default. On gridded scenes, the destination snaps to a legal position for the token. Enable for free placement along the push direction.",
     "damageUndo": "Undo damage",
