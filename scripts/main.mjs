@@ -6,6 +6,7 @@ import {registerDefenses} from "./defenses.mjs";
 import {registerMastery,translateMasterySetting} from "./mastery.mjs";
 import {registerAgathys} from "./agathys.mjs";
 import {registerReactions} from "./reactions.mjs";
+import {registerReactionAC,translateReactionACSetting} from "./reaction-ac.mjs";
 import {registerDamageCards} from "./damage-cards.mjs";
 import {registerEldritchSmite} from "./eldritch-smite.mjs";
 Hooks.once("init",() => {
@@ -19,11 +20,13 @@ Hooks.once("init",() => {
   registerDefenses();
   registerAgathys();
   registerReactions();
+  registerReactionAC();
   registerMastery();
   game.modules.get(ID).api = {battleMedic,localize:t};
   Hooks.once("ready",async () => {
     await loadLanguage();
     translateMasterySetting();
+    translateReactionACSetting();
     // Use the resolved language, including partial community contributions, in world settings.
     for (const key of rules) game.settings.settings.get(ID+"."+key).name = t(key);
   });

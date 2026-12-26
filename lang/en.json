@@ -1,5 +1,14 @@
 {
   "RulesQoL": {
+    "approvedReactionAC": "Midi-QOL | GM approval for AC reactions",
+    "reactionACHint": "When Midi-QOL item effects are manual, wait for the GM to approve the reaction and apply its effects to the defender before checking the hit.",
+    "reactionACPrompt": "Allow {actor} to apply the effects of {item} to themselves?",
+    "reactionACApprove": "Allow effects",
+    "reactionACDecline": "Decline",
+    "reactionAC_applied": "Applied",
+    "reactionAC_declined": "Declined or timed out",
+    "reactionAC_applying": "Applying",
+    "reactionAC_failed": "Application failed",
     "eldritchSmite": "Eldritch Smite (knock prone on a hit)",
     "smiteConfirm": "Use Eldritch Smite with {weapon} as your pact weapon and expend a level {level} Pact Magic slot?",
     "smitePick": "Which hit target received this Eldritch Smite?",

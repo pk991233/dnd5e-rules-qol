@@ -1,5 +1,14 @@
 {
   "RulesQoL": {
+    "approvedReactionAC": "Midi-QOL｜由 GM 批准反应的 AC 效果",
+    "reactionACHint": "当 Midi-QOL 设为手动应用物品效果时，暂停反应让 GM 批准。效果会应用到反应者身上，再判定本次攻击是否命中。",
+    "reactionACPrompt": "允许「{actor}」将「{item}」的效果应用到自己身上吗？",
+    "reactionACApprove": "允许效果",
+    "reactionACDecline": "拒绝",
+    "reactionAC_applied": "已应用",
+    "reactionAC_declined": "已拒绝或超时",
+    "reactionAC_applying": "应用中",
+    "reactionAC_failed": "应用失败",
     "eldritchSmite": "魔能重斩（命中后倒地）",
     "smiteConfirm": "确认「{weapon}」是你的契约武器，并消耗 1 个 {level} 环契约法术位使用魔能重斩？",
     "smitePick": "这次魔能重斩用在哪个已命中的目标？",

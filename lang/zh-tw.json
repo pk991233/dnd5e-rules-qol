@@ -1,5 +1,14 @@
 {
   "RulesQoL": {
+    "approvedReactionAC": "Midi-QOL｜由 GM 核准反應的 AC 效果",
+    "reactionACHint": "當 Midi-QOL 設為手動套用物品效果時，暫停反應讓 GM 核准。效果會套用在反應者身上，再判定本次攻擊是否命中。",
+    "reactionACPrompt": "允許「{actor}」將「{item}」的效果套用到自己身上嗎？",
+    "reactionACApprove": "允許效果",
+    "reactionACDecline": "拒絕",
+    "reactionAC_applied": "已套用",
+    "reactionAC_declined": "已拒絕或逾時",
+    "reactionAC_applying": "套用中",
+    "reactionAC_failed": "套用失敗",
     "eldritchSmite": "魔能重斬（命中後伏地）",
     "smiteConfirm": "確認「{weapon}」是你的契約武器，並消耗 1 個 {level} 環契約法術位使用魔能重斬？",
     "smitePick": "這次魔能重斬用在哪個已命中的目標？",

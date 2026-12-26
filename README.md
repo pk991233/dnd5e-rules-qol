@@ -6,7 +6,15 @@
 
 ## 安裝
 
-在 Foundry 設定頁選「附加模組 → 安裝模組」，貼上 [安裝資訊網址](https://github.com/pk991233/dnd5e-rules-qol/releases/latest/download/module.json)。進入世界後在「管理模組」啟用。手動安裝可下載 [v0.7.0 ZIP](https://github.com/pk991233/dnd5e-rules-qol/releases/download/v0.7.0/dnd5e-rules-qol.zip)，將內容解壓到 `Data/modules/dnd5e-rules-qol/` 後重啟 Foundry。
+在 Foundry 設定頁選「附加模組 → 安裝模組」，貼上 [安裝資訊網址](https://github.com/pk991233/dnd5e-rules-qol/releases/latest/download/module.json)。進入世界後在「管理模組」啟用。手動安裝可下載 [v0.8.0 ZIP](https://github.com/pk991233/dnd5e-rules-qol/releases/download/v0.8.0/dnd5e-rules-qol.zip)，將內容解壓到 `Data/modules/dnd5e-rules-qol/` 後重啟 Foundry。
+
+## Midi-QOL 反應 AC 核准
+
+在「遊戲設定 → 模組設定 → D&D 規則輔助」開啟「Midi-QOL｜由 GM 核准反應的 AC 效果」。此選項預設關閉，僅在啟用 Midi-QOL 的世界顯示。
+
+當 Midi-QOL 的物品效果設為手動套用時，玩家使用護盾術，GM 會看到角色與能力名稱。按「允許效果」後，護盾術的 +5 AC 會加在施法者身上，本次攻擊按更新後的 AC 判定。GM 可保留目前鎖定的目標。按「拒絕」、關閉視窗或等到逾時，這次反應便不會增加 AC。
+
+其他自身反應可共用這項核准，只要活動連結的動態效果以「增加」模式修改 `system.attributes.ac.bonus`。加值與持續時間沿用物品設定。只有描述文字的能力需先在物品上建立並連結效果。
 
 ## 魔能重斬
 
@@ -101,7 +109,7 @@ GM 可在「遊戲設定 → 模組設定 → D&D 規則輔助」調整武器精
 
 ## 已測試環境
 
-v0.7.0 通過 26 項自動化測試。以下實測使用 Foundry 13.351、dnd5e 5.3.3 與獨立測試代幣。
+v0.8.0 通過 26 項自動化測試。以下實測使用 Foundry 13.351、dnd5e 5.3.3 與獨立測試代幣。
 
 | 啟用的模組 | 魔能重斬實測 |
 |---|---|
