@@ -14,7 +14,7 @@ function setup() {
   globalThis.Hooks = {on:(n,f)=>hooks.set(n,f)};
   globalThis.game = {user:gm, users:{activeGM:gm}, messages:new Map([[card.id, card]]), modules:new Map(),
     settings:{register:(_id,_s,r)=>registrations.push(r), get:()=>true}, i18n:{localize:s=>s}};
-  globalThis.foundry = {utils:{escapeHTML:s=>s},applications:{api:{DialogV2:{wait:async()=>true}}}};
+  globalThis.foundry = {applications:{api:{DialogV2:{wait:()=>assert.fail("Unexpected GM prompt")}}}};
   globalThis.MidiQOL = {configSettings:()=>config};
   globalThis.DAE = {doActivityEffects:async (a,apply,targets,uuids) => {
     assert.deepEqual([a,apply,targets,uuids],[activity,true,[caster],[effect.uuid]]);
@@ -45,7 +45,7 @@ test("setting and workflow hook are exclusive to Midi, default off", () => {
   assert.ok(hooks.has("midi-qol.preApplyDynamicEffects"));
 });
 
-test("manual GM approval completes before hit resolution, ignores selected targets and applies once", async () => {
+test("standing GM consent applies Shield once before hit resolution without a prompt", async () => {
   const {enable,activity,card,caster}=setup(); enable();
   game.user.targets = new Set([{name:"Attacker"}]);
   const flow={activity, chatCard:card};
@@ -55,7 +55,7 @@ test("manual GM approval completes before hit resolution, ignores selected targe
   await beforeEffects(flow); assert.equal(flow.forceApplyEffects,false); assert.equal(caster.ac,20);
 });
 
-test("declining a custom +2 reaction, another author, timeout, automatic Midi and opt-out", async () => {
+test("a player's +2 reaction requires ownership and a valid request, and respects opt-out and native automation", async () => {
   const {enable,activity,card,caster,effect,config}=setup(); enable();
   activity.item.name = "Guard"; effect.changes[0].value="2";
   const flow={activity,chatCard:card};
@@ -64,12 +64,13 @@ test("declining a custom +2 reaction, another author, timeout, automatic Midi an
   config.autoItemEffects="apply"; await beforeEffects(flow); assert.equal(card.receipt,undefined);
   config.autoItemEffects="off"; game.settings.get=()=>false;
   await beforeEffects(flow); assert.equal(card.receipt,undefined); game.settings.get=()=>true;
-  card.timestamp-=60000; await beforeEffects(flow); assert.equal(caster.ac,15); card.timestamp=Date.now();
-  foundry.applications.api.DialogV2.wait=async()=>false;
-  await beforeEffects(flow); assert.equal(card.receipt,"declined");
-  foundry.applications.api.DialogV2.wait=async()=>true;
-  await beforeEffects(flow); assert.equal(caster.ac,15);
-  delete card.receipt; await beforeEffects(flow); assert.equal(caster.ac,17);
+  const player={id:"player",isGM:false};
+  card.author=player;
+  await reviewCast({cardId:card.id},player,()=>false); assert.equal(card.receipt,undefined);
+  caster.testUserPermission=()=>false;
+  await reviewCast({cardId:card.id},player,()=>true); assert.equal(caster.ac,15);
+  caster.testUserPermission=()=>true;
+  await reviewCast({cardId:card.id},player,()=>true); assert.equal(caster.ac,17);
 });
 
 test("leave ally-targeted activities, transferred effects, level restrictions and unrelated effects to Midi",()=>{

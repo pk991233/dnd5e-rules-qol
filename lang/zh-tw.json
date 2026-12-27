@@ -1,10 +1,7 @@
 {
   "RulesQoL": {
-    "approvedReactionAC": "Midi-QOL｜由 GM 核准反應的 AC 效果",
-    "reactionACHint": "當 Midi-QOL 設為手動套用物品效果時，暫停反應讓 GM 核准。效果會套用在反應者身上，再判定本次攻擊是否命中。",
-    "reactionACPrompt": "允許「{actor}」將「{item}」的效果套用到自己身上嗎？",
-    "reactionACApprove": "允許效果",
-    "reactionACDecline": "拒絕",
+    "approvedReactionAC": "Midi-QOL｜自動同意反應的 AC 效果",
+    "reactionACHint": "物品效果設為手動套用且 GM 在線時，勾選即代表 GM 已同意。玩家使用自身的 AC 反應後立即套用效果，再判定本次攻擊是否命中。",
     "reactionAC_applied": "已套用",
     "reactionAC_declined": "已拒絕或逾時",
     "reactionAC_applying": "套用中",

@@ -1,8 +1,7 @@
-import {ID, esc, midi, t} from "./common.mjs";
+import {ID, midi, t} from "./common.mjs";
 import {handle, locked, request} from "./requests.mjs";
 
 const setting = "approvedReactionAC";
-const decisions = new Map();
 const manual = () => midi()?.configSettings?.()?.autoItemEffects === "off" && game.settings.get(ID, setting);
 
 // Keep the item's effects, including their duration, formulas and DAE expiration flags.
@@ -19,29 +18,6 @@ export function defensiveEffects(activity) {
     change.key === "system.attributes.ac.bonus" && Number(change.mode) === 2 &&
     (Number.isNaN(Number(change.value)) || Number(change.value) > 0)));
   return increasesAC ? effects : [];
-}
-
-function askGM(card, activity, deadline) {
-  return new Promise(resolve => {
-    const id = "rules-qol-ac-" + card.id;
-    let timer;
-    function finish(allow) {
-      if (!decisions.delete(card.uuid)) return;
-      clearTimeout(timer);
-      resolve(allow === true && Date.now() < deadline);
-      foundry.applications.instances?.get(id)?.close();
-    }
-    decisions.set(card.uuid, finish);
-    timer = setTimeout(() => finish(false), Math.max(0, deadline - Date.now()));
-    foundry.applications.api.DialogV2.wait({
-      id, window: {title: t(setting)},
-      content: "<p>" + esc(t("reactionACPrompt", {actor: activity.actor.name, item: activity.item.name})) + "</p>",
-      buttons: [
-        {action: "approve", label: t("reactionACApprove"), callback: () => true},
-        {action: "decline", label: t("reactionACDecline"), default: true, callback: () => false}
-      ], rejectClose: false
-    }).then(finish, () => finish(false));
-  });
 }
 
 // dnd5e's flat AC calculation returns ac.flat before it reads ac.bonus.
@@ -87,14 +63,7 @@ export async function reviewCast({cardId}, user, valid) {
     const activity = await card.getAssociatedActivity();
     const effects = defensiveEffects(activity);
     if (!effects.length || !activity.actor || (!user.isGM && !activity.actor.testUserPermission(user, "OWNER"))) return;
-    // Midi waits up to twice its reaction timeout for the roll and reaction selection together.
-    const deadline = card.timestamp + (Number(midi().configSettings().reactionTimeout) || 30) * 1000;
-    if (Date.now() >= deadline) return;
-    const allow = await askGM(card, activity, deadline);
-    if (!allow || !valid() || !manual()) {
-      await card.setFlag(ID, setting, "declined");
-      return;
-    }
+    if (!manual() || !valid()) return;
     await card.setFlag(ID, setting, "applying");
     try {
       await applyToDefender(card, activity, effects);
@@ -119,13 +88,8 @@ function repairApplyButton(card, html) {
   const button = html.querySelector('[data-action="midiApplyEffects"]');
   if (!button || !defensiveEffects(card.getAssociatedActivity?.()).length) return;
   const done = card.getFlag(ID, setting);
-  button.disabled = Boolean(done) || !game.user.isGM;
-  if (done) button.textContent = t("reactionAC_" + done);
-  button.addEventListener("click", event => {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (game.user.isGM) decisions.get(card.uuid)?.(true);
-  }, {capture: true});
+  button.disabled = true;
+  button.textContent = t("reactionAC_" + (done ?? "applying"));
 }
 
 export function registerReactionAC() {
