@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {registerReactionAC, beforeEffects, defensiveEffects, reviewCast} from "../scripts/reaction-ac.mjs";
+import {registerReactionAC, beforeEffects, defensiveEffects, reviewCast, flatACChanges} from "../scripts/reaction-ac.mjs";
 
 function setup() {
   const gm = {id:"gm", active:true, isGM:true}, hooks = new Map(), registrations = [];
@@ -25,6 +25,16 @@ function setup() {
   };
   return {gm,effect,caster,activity,card,config,hooks,registrations,enable};
 }
+
+test("flat AC receives the approved bonus once, without changing item data or other AC calculations", () => {
+  const actor = {system:{attributes:{ac:{calc:"flat"}}}};
+  const changes = [{key:"system.attributes.ac.bonus",mode:2,value:"5",priority:7},
+    {key:"system.attributes.ac.min",mode:4,value:"14"}];
+  assert.deepEqual(flatACChanges(actor,changes),[{...changes[0],key:"system.attributes.ac.flat"},changes[1]]);
+  assert.equal(changes[0].key,"system.attributes.ac.bonus");
+  actor.system.attributes.ac.calc="custom";
+  assert.equal(flatACChanges(actor,changes),changes);
+});
 
 test("setting and workflow hook are exclusive to Midi, default off", () => {
   const {registrations,hooks,enable}=setup();

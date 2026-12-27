@@ -6,7 +6,7 @@
 
 ## 安裝
 
-在 Foundry 設定頁選「附加模組 → 安裝模組」，貼上 [安裝資訊網址](https://github.com/pk991233/dnd5e-rules-qol/releases/latest/download/module.json)。進入世界後在「管理模組」啟用。手動安裝可下載 [v0.8.0 ZIP](https://github.com/pk991233/dnd5e-rules-qol/releases/download/v0.8.0/dnd5e-rules-qol.zip)，將內容解壓到 `Data/modules/dnd5e-rules-qol/` 後重啟 Foundry。
+在 Foundry 設定頁選「附加模組 → 安裝模組」，貼上 [安裝資訊網址](https://github.com/pk991233/dnd5e-rules-qol/releases/latest/download/module.json)。進入世界後在「管理模組」啟用。手動安裝可下載 [v0.8.1 ZIP](https://github.com/pk991233/dnd5e-rules-qol/releases/download/v0.8.1/dnd5e-rules-qol.zip)，將內容解壓到 `Data/modules/dnd5e-rules-qol/` 後重啟 Foundry。
 
 ## Midi-QOL 反應 AC 核准
 
@@ -109,7 +109,7 @@ GM 可在「遊戲設定 → 模組設定 → D&D 規則輔助」調整武器精
 
 ## 已測試環境
 
-v0.8.0 通過 26 項自動化測試。以下實測使用 Foundry 13.351、dnd5e 5.3.3 與獨立測試代幣。
+v0.8.1 通過 26 項自動化測試。以下實測使用 Foundry 13.351、dnd5e 5.3.3 與獨立測試代幣。
 
 | 啟用的模組 | 魔能重斬實測 |
 |---|---|

@@ -44,11 +44,19 @@ function askGM(card, activity, deadline) {
   });
 }
 
+// dnd5e's flat AC calculation returns ac.flat before it reads ac.bonus.
+export function flatACChanges(actor, changes) {
+  if (actor?.system?.attributes?.ac?.calc !== "flat") return changes;
+  return changes.map(change => change.key === "system.attributes.ac.bonus" && Number(change.mode) === 2
+    ? {...change, key: "system.attributes.ac.flat"} : change);
+}
+
 async function applyToDefender(card, activity, effects) {
   const actor = activity.actor;
   if (game.modules.get("dae")?.active && globalThis.DAE?.doActivityEffects) {
     await DAE.doActivityEffects(activity, true, [actor], effects.map(effect => effect.uuid), {
       origin: activity.uuid, itemCardUuid: card.uuid, spellLevel: activity.relevantLevel,
+      metaData: {flags: {[ID]: {approvedACSource: card.uuid}}},
       context: {flags: {dnd5e: {scaling: card.getFlag("dnd5e", "scaling")}}}
     });
     return;
@@ -56,6 +64,7 @@ async function applyToDefender(card, activity, effects) {
   const updates = [], creates = [];
   for (const effect of effects) {
     const data = effect.toObject();
+    data.changes = flatACChanges(actor, data.changes);
     delete data._id;
     data.disabled = false;
     data.origin = activity.uuid;
@@ -126,6 +135,10 @@ export function registerReactionAC() {
     config: true, type: Boolean, default: false
   });
   handle(setting, reviewCast);
+  Hooks.on("preCreateActiveEffect", effect => {
+    if (!effect.getFlag(ID, "approvedACSource") || effect.parent?.system?.attributes?.ac?.calc !== "flat") return;
+    effect.updateSource({changes: flatACChanges(effect.parent, effect.toObject().changes)});
+  });
   Hooks.on("midi-qol.preApplyDynamicEffects", beforeEffects);
   Hooks.on("renderChatMessageHTML", repairApplyButton);
 }
